@@ -1,0 +1,11 @@
+{
+"type": "FeatureCollection",
+"name": "calon_lokasi",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": "CKI-01", "nama": "Calon Kawasan Industri Manyar", "label": "CKI-01 Manyar", "kecamatan": "Manyar", "kabupaten": "Gresik", "luas_ha": 442.1, "kesesuaian": "Sangat sesuai", "jarak_industri_km": 0.76 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 112.596417, -7.06725 ], [ 112.619723, -7.063975 ], [ 112.617583, -7.04875 ], [ 112.594277, -7.052025 ], [ 112.596417, -7.06725 ] ] ] } },
+{ "type": "Feature", "properties": { "id": "CKI-02", "nama": "Calon Kawasan Industri Cerme", "label": "CKI-02 Cerme", "kecamatan": "Cerme", "kabupaten": "Gresik", "luas_ha": 384.0, "kesesuaian": "Sesuai", "jarak_industri_km": 0.81 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 112.530437, -7.244059 ], [ 112.552051, -7.246331 ], [ 112.553563, -7.231941 ], [ 112.531949, -7.229669 ], [ 112.530437, -7.244059 ] ] ] } },
+{ "type": "Feature", "properties": { "id": "CKI-03", "nama": "Calon Kawasan Industri Sedati", "label": "CKI-03 Sedati", "kecamatan": "Sedati", "kabupaten": "Sidoarjo", "luas_ha": 345.1, "kesesuaian": "Sesuai", "jarak_industri_km": 0.33 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 112.768082, -7.393493 ], [ 112.788865, -7.39204 ], [ 112.787918, -7.378507 ], [ 112.767135, -7.37996 ], [ 112.768082, -7.393493 ] ] ] } },
+{ "type": "Feature", "properties": { "id": "CKI-04", "nama": "Calon Kawasan Industri Tarik", "label": "CKI-04 Tarik", "kecamatan": "Tarik", "kabupaten": "Sidoarjo", "luas_ha": 384.1, "kesesuaian": "Cukup sesuai", "jarak_industri_km": 0.49 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 112.533037, -7.467237 ], [ 112.55445, -7.471013 ], [ 112.556963, -7.456763 ], [ 112.53555, -7.452987 ], [ 112.533037, -7.467237 ] ] ] } }
+]
+}

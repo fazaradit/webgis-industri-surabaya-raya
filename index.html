@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebGIS Sebaran Kawasan Industri Surabaya Raya</title>
+<meta name="description" content="WebGIS interaktif sebaran kawasan industri dan analisis kesesuaian lahan di Surabaya Raya (Surabaya, Sidoarjo, Gresik).">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css?v=20261213">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">SIG</span>
+    <div class="brand-text">
+      <h1>Sebaran Kawasan Industri Surabaya Raya</h1>
+      <p>WebGIS Tugas Akhir Workshop SIG &middot; Radityarma Naufal Fazani &middot; 3125600008</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button id="btn-info" class="btn ghost">Tentang</button>
+    <button id="btn-drawer" class="btn drawer-btn" aria-label="Buka panel">Panel</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="sidebar" class="sidebar">
+    <div class="search-block">
+      <label for="search">Cari kawasan industri</label>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5 1.49-1.49-5-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input id="search" type="search" placeholder="mis. SIER atau Maspion" autocomplete="off" aria-autocomplete="list">
+      </div>
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <section class="panel">
+      <h2>Layer peta</h2>
+      <div id="layer-list" class="layer-list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Legenda</h2>
+      <div id="legend" class="legend"></div>
+    </section>
+
+    <section class="panel about-mini">
+      <h2>Catatan data</h2>
+      <p>Kawasan industri hasil ekstraksi OpenStreetMap (275 poligon, 8.167 ha). Data nasional dosen hanya memuat 30 kawasan dan tidak satu pun di Surabaya Raya sehingga digunakan sebagai pembanding, bukan sumber utama.</p>
+    </section>
+
+    <footer class="side-foot">
+      Sumber: OpenStreetMap &middot; GADM 4.1 &middot; WorldPop 2020 &middot; SRTM 30 m
+    </footer>
+  </aside>
+
+  <main class="map-wrap">
+    <div id="map" role="application" aria-label="Peta interaktif kawasan industri"></div>
+    <div id="legend-card" class="legend-card"></div>
+    <div class="map-actions">
+      <button id="btn-reset" class="btn icon" title="Kembali ke tampilan awal">&#8634;</button>
+      <button id="btn-full" class="btn icon" title="Layar penuh">&#x26F6;</button>
+    </div>
+    <div id="coords" class="coords">-7.280, 112.720 &middot; z10</div>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button id="modal-close" class="modal-close" aria-label="Tutup">&times;</button>
+    <h2 id="modal-title">Tentang WebGIS ini</h2>
+    <p><strong>WebGIS Sebaran Kawasan Industri Surabaya Raya</strong> merupakan bagian komponen WebGIS pada Tugas Akhir Workshop Sistem Informasi Geografis, Program Studi D-IV Teknologi Rekayasa Perangkat Lunak, Politeknik Elektronika Negeri Surabaya.</p>
+    <h3>Fitur</h3>
+    <ul>
+      <li>Sepuluh layer tematik yang dapat dinyalakan/dimatikan, termasuk empat calon lokasi industri hasil digitasi.</li>
+      <li>Pencarian nama kawasan industri dengan zoom otomatis.</li>
+      <li>Popup atribut pada setiap objek dan legenda dinamis.</li>
+      <li>Tampilan responsif untuk desktop dan ponsel.</li>
+    </ul>
+    <h3>Sumber data</h3>
+    <ul>
+      <li>OpenStreetMap (2026) &mdash; kawasan industri, jalan, pelabuhan, tutupan lahan.</li>
+      <li>GADM 4.1 &mdash; batas kabupaten/kota dan kecamatan.</li>
+      <li>WorldPop 2020 &mdash; populasi per kecamatan.</li>
+      <li>SRTM/Skadi 30 m &mdash; DEM dan kemiringan lereng.</li>
+    </ul>
+    <h3>Keterbatasan</h3>
+    <p>Kelengkapan kawasan industri bergantung pada kontribusi OpenStreetMap sehingga kawasan baru (misalnya JIIPE) dan kawasan kecil di pedalaman Sidoarjo/Gresik dapat belum terpetakan. Luas dihitung dari geometri poligon, bukan dari dokumen perizinan.</p>
+    <p class="modal-foot">Radityarma Naufal Fazani &middot; 3125600008 &middot; 2026</p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/app.js?v=20261213"></script>
+</body>
+</html>
+
+
+
