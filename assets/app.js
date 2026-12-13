@@ -6,6 +6,8 @@
 
 const INITIAL_VIEW = { center: [-7.26, 112.68], zoom: 11 };
 const STUDY_BOUNDS = [[-7.59, 112.32], [-6.86, 113.00]];
+const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOTION_MS = REDUCE_MOTION ? 0 : 0.9;
 
 /* ------------------------------------------------------------ peta dasar */
 const map = L.map('map', {
@@ -26,7 +28,7 @@ const baseLayers = {
   'Citra satelit (Esri)': L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 18,
-      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+      attribution: 'Tiles &copy; Esri: Source Esri, Maxar, Earthstar Geographics',
     }),
   'OpenStreetMap HOT': L.tileLayer(
     'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
@@ -44,13 +46,17 @@ L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addT
 /* ------------------------------------------------------------ util */
 const fmt = new Intl.NumberFormat('id-ID');
 
+const esc = (v) => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+
 function popup(title, kicker, rows) {
   const body = rows
     .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== '-')
-    .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
+    .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`)
     .join('');
-  return `<div class="popup-kicker">${kicker || ''}</div>
-          <div class="popup-title">${title}</div>
+  return `<div class="popup-kicker">${esc(kicker || '')}</div>
+          <div class="popup-title">${esc(title)}</div>
           ${body ? `<table class="popup-table">${body}</table>` : ''}`;
 }
 
@@ -390,17 +396,23 @@ function initSearch() {
   });
   unique.sort((a, b) => a.name.localeCompare(b.name, 'id'));
 
+  function setOpen(open) {
+    box.hidden = !open;
+    input.setAttribute('aria-expanded', String(open));
+    if (!open) box.innerHTML = '';
+  }
+
   function render(q) {
     const term = q.trim().toLowerCase();
-    if (term.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    if (term.length < 2) { setOpen(false); return; }
     const hits = unique.filter((f) => f.name.toLowerCase().includes(term)).slice(0, 9);
     if (!hits.length) {
-      box.innerHTML = `<div class="empty">Tidak ada kawasan bernama "${q.trim()}". Coba kata kunci lain.</div>`;
+      box.innerHTML = `<p class="empty">Tidak ada kawasan bernama "${esc(q.trim())}". Coba kata kunci lain.</p>`;
     } else {
       box.innerHTML = hits.map((f) =>
-        `<button type="button" data-name="${f.name.replace(/"/g, '&quot;')}">${f.name}<br><small style="color:#64748b">${f.kab || ''}</small></button>`).join('');
+        `<button type="button" role="option" aria-selected="false" data-name="${esc(f.name)}">${esc(f.name)}<br><small>${esc(f.kab || '')}</small></button>`).join('');
     }
-    box.hidden = false;
+    setOpen(true);
   }
 
   input.addEventListener('input', (e) => render(e.target.value));
@@ -411,19 +423,19 @@ function initSearch() {
     if (!btn) return;
     const f = unique.find((x) => x.name === btn.dataset.name);
     if (!f) return;
-    box.hidden = true;
+    setOpen(false);
     input.value = f.name;
     const bounds = f.layer.getBounds();
-    map.flyToBounds(bounds.pad(0.35), { maxZoom: 15, duration: 0.9 });
-    setTimeout(() => f.layer.openPopup(), 1000);
+    map.flyToBounds(bounds.pad(0.35), { maxZoom: 15, duration: MOTION_MS });
+    setTimeout(() => f.layer.openPopup(), REDUCE_MOTION ? 60 : 1000);
     if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
   });
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-block')) box.hidden = true;
+    if (!e.target.closest('.search-block')) setOpen(false);
   });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { box.hidden = true; input.blur(); }
+    if (e.key === 'Escape') { setOpen(false); input.blur(); }
     if (e.key === 'Enter' && !box.hidden) {
       const first = box.querySelector('button');
       if (first) first.click();
@@ -451,6 +463,11 @@ async function initStats() {
 /* ------------------------------------------------------------ interaksi peta */
 function initMapUI() {
   const coords = document.getElementById('coords');
+  const btnReset = document.getElementById('btn-reset');
+  const btnFull = document.getElementById('btn-full');
+  const btnDrawer = document.getElementById('btn-drawer');
+  const sidebar = document.getElementById('sidebar');
+  const isMobile = () => window.innerWidth <= 900;
 
   map.setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom);
   const home = { center: L.latLng(INITIAL_VIEW.center), zoom: INITIAL_VIEW.zoom };
@@ -463,31 +480,82 @@ function initMapUI() {
   map.on('mousemove', (e) => showCoords(e.latlng));
   map.on('moveend', () => showCoords(map.getCenter()));
 
-  document.getElementById('btn-reset').addEventListener('click', () => {
-    map.flyTo(home.center, home.zoom, { duration: 0.8 });
+  btnReset.addEventListener('click', () => {
+    map.flyTo(home.center, home.zoom, { duration: REDUCE_MOTION ? 0 : 0.8 });
   });
 
-  document.getElementById('btn-full').addEventListener('click', () => {
+  const syncFull = () => {
+    const on = !!document.fullscreenElement;
+    btnFull.setAttribute('aria-pressed', String(on));
+    btnFull.setAttribute('aria-label', on ? 'Keluar layar penuh' : 'Layar penuh');
+    btnFull.title = on ? 'Keluar layar penuh' : 'Layar penuh';
+  };
+  btnFull.addEventListener('click', () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.();
     } else {
       document.exitFullscreen?.();
     }
   });
+  document.addEventListener('fullscreenchange', syncFull);
+  syncFull();
 
+  /* modal dengan jebakan fokus */
   const modal = document.getElementById('modal');
-  const openModal = () => { modal.hidden = false; document.body.style.overflow = 'hidden'; };
-  const closeModal = () => { modal.hidden = true; document.body.style.overflow = ''; };
+  let lastFocus = null;
+  const focusables = () => [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.disabled && el.offsetParent !== null);
+
+  const openModal = () => {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('modal-close').focus();
+  };
+  const closeModal = () => {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  };
+
   document.getElementById('btn-info').addEventListener('click', openModal);
   document.getElementById('modal-close').addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
-
-  const sidebar = document.getElementById('sidebar');
-  document.getElementById('btn-drawer').addEventListener('click', () => {
-    sidebar.classList.toggle('open');
+  modal.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const list = focusables();
+    if (!list.length) return;
+    const first = list[0];
+    const last = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  map.on('click', () => sidebar.classList.remove('open'));
+
+  /* panel samping */
+  const setDrawer = (open) => {
+    sidebar.classList.toggle('open', open);
+    btnDrawer.setAttribute('aria-expanded', String(open));
+    btnDrawer.textContent = open ? 'Tutup' : 'Panel';
+    if (isMobile() && !open) sidebar.setAttribute('inert', '');
+    else sidebar.removeAttribute('inert');
+  };
+  btnDrawer.addEventListener('click', () => setDrawer(!sidebar.classList.contains('open')));
+  map.on('click', () => setDrawer(false));
+  setDrawer(false);
+
+  let lastMobile = isMobile();
+  window.addEventListener('resize', () => {
+    const now = isMobile();
+    if (now !== lastMobile) { lastMobile = now; setDrawer(false); }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!modal.hidden) { closeModal(); return; }
+    const results = document.getElementById('search-results');
+    if (isMobile() && sidebar.classList.contains('open') && results.hidden) setDrawer(false);
+  });
 }
 
 /* ------------------------------------------------------------ start */
@@ -500,7 +568,7 @@ function initMapUI() {
   } catch (err) {
     console.error(err);
     document.getElementById('stats').innerHTML =
-      `<div class="stat" style="grid-column:1/-1"><b>Data gagal dimuat</b><span>${err.message}. Jalankan melalui server lokal (bukan file://).</span></div>`;
+      `<div class="stat" style="grid-column:1/-1"><b>Data gagal dimuat</b><span>${esc(err.message)}. Jalankan melalui server lokal (bukan file://).</span></div>`;
   }
 })();
 
