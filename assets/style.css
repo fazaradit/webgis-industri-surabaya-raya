@@ -511,12 +511,12 @@ button, input { font-family: inherit; }
 }
 .leaflet-bar a,
 .leaflet-control-layers-toggle {
-  background: var(--card);
+  background-color: var(--card);
   color: var(--ink);
   border-bottom-color: var(--line);
 }
 .leaflet-bar a:hover,
-.leaflet-control-layers-toggle:hover { background: var(--accent-soft); color: var(--accent); }
+.leaflet-control-layers-toggle:hover { background-color: var(--accent-soft); color: var(--accent); }
 .leaflet-control-layers-expanded {
   padding: 10px 12px;
   background: var(--card);
